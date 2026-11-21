@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'mahireddy1512@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Publicly readable active offers
+    match /offers/{offerId} {
+      allow read: if isValidId(offerId);
+      allow create: if isSignedIn() && (isAdmin() || request.resource.data.merchantId == request.auth.uid);
+      allow update: if isSignedIn() && (isAdmin() || resource.data.merchantId == request.auth.uid);
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.merchantId == request.auth.uid);
+    }
+
+    // Stores collection
+    match /stores/{storeId} {
+      allow read: if isValidId(storeId);
+      allow write: if isAdmin() || (isSignedIn() && request.resource.data.merchantId == request.auth.uid);
+    }
+
+    // Users collection
+    match /users/{userId} {
+      allow read, write: if isOwner(userId) || isAdmin();
+    }
+
+    // Merchants collection
+    match /merchants/{merchantId} {
+      allow read: if isSignedIn() && (isOwner(merchantId) || isAdmin());
+      allow create, update: if isSignedIn() && (isOwner(merchantId) || isAdmin());
+    }
+
+    // Notifications
+    match /notifications/{notifId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow write: if isAdmin();
+    }
+  }
+}

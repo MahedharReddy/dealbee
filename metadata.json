@@ -1,0 +1,7 @@
+{
+  "name": "DEALBEE",
+  "description": "AI-powered location-based offers discovery platform for shopping malls, fashion brands, electronics, and local stores across India.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

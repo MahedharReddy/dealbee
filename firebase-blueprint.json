@@ -1,0 +1,125 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with role-based access control and preferences",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string", "maxLength": 20 },
+        "role": { "type": "string", "enum": ["customer", "merchant", "admin"] },
+        "favoriteBrands": { "type": "array" },
+        "favoriteCategories": { "type": "array" },
+        "savedOfferIds": { "type": "array" },
+        "notificationsEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "email", "role"]
+    },
+    "Merchant": {
+      "title": "Merchant",
+      "description": "Verified business merchant details and legal registration",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "businessName": { "type": "string", "maxLength": 150 },
+        "ownerName": { "type": "string", "maxLength": 100 },
+        "gstin": { "type": "string", "maxLength": 15 },
+        "storeLicenseNumber": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "submittedAt": { "type": "string" }
+      },
+      "required": ["id", "businessName", "gstin", "status"]
+    },
+    "Store": {
+      "title": "Store",
+      "description": "Physical retail store, outlet, or mall showroom",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "merchantId": { "type": "string" },
+        "name": { "type": "string", "maxLength": 150 },
+        "brandName": { "type": "string", "maxLength": 80 },
+        "category": { "type": "string" },
+        "city": { "type": "string" },
+        "area": { "type": "string" },
+        "address": { "type": "string", "maxLength": 300 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "isMall": { "type": "boolean" },
+        "mallName": { "type": "string" },
+        "phone": { "type": "string" },
+        "rating": { "type": "number" }
+      },
+      "required": ["id", "name", "brandName", "category", "city", "lat", "lng"]
+    },
+    "Offer": {
+      "title": "Offer",
+      "description": "Real-time promotion, discount coupon or mall sale",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "storeId": { "type": "string" },
+        "storeName": { "type": "string" },
+        "brandName": { "type": "string" },
+        "title": { "type": "string", "maxLength": 150 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "discountPercent": { "type": "number" },
+        "category": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "couponCode": { "type": "string", "maxLength": 30 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "bannerImage": { "type": "string" },
+        "isActive": { "type": "boolean" },
+        "isApproved": { "type": "boolean" },
+        "viewsCount": { "type": "number" },
+        "clicksCount": { "type": "number" },
+        "savesCount": { "type": "number" },
+        "redemptionsCount": { "type": "number" }
+      },
+      "required": ["id", "storeId", "title", "discountPercent", "category", "startDate", "endDate", "lat", "lng"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Location-based deal alerts and brand notifications",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "offerId": { "type": "string" },
+        "type": { "type": "string", "enum": ["nearby", "new", "expiring", "brand"] },
+        "timestamp": { "type": "string" },
+        "isRead": { "type": "boolean" }
+      },
+      "required": ["id", "title", "message", "type"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles and customer preferences"
+    },
+    "/merchants/{merchantId}": {
+      "schema": "Merchant",
+      "description": "Merchant business verification documents and credentials"
+    },
+    "/stores/{storeId}": {
+      "schema": "Store",
+      "description": "Store locations, brand affiliations and GPS points"
+    },
+    "/offers/{offerId}": {
+      "schema": "Offer",
+      "description": "Promotional active deals and discounts across stores"
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "Push alerts for nearby deals and favorite brands"
+    }
+  }
+}
